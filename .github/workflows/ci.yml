@@ -1,0 +1,41 @@
+# Checks the skills, the lint tool and the JSON files of the repo.
+# It runs on GitHub, not on the PCs of the team: the team needs no Bash or Python for the install.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: skill lint (errors fail the job)
+        run: python3 -I tools/skill_lint.py --check
+
+      - name: skill lint tests
+        run: python3 -I tests/skill_lint_test.py
+
+      - name: JSON files parse
+        run: |
+          for f in .claude-plugin/marketplace.json plugins/tolky-dev/.claude-plugin/plugin.json settings.template.json keybindings.json; do
+            python3 -I -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$f"
+            echo "ok $f"
+          done
+
+      - name: skill scripts compile
+        run: python3 -I -m py_compile plugins/tolky-dev/skills/e2e-test/scripts/*.py plugins/tolky-dev/skills/lesson/scripts/*.py

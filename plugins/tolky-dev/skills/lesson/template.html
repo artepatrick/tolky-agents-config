@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>▸ Conceito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Stone neutral tokens, no accent color. Light is the default. */
+:root {
+  color-scheme: light dark;
+  --bg: #FAFAF8; --bg-raised: #F2F1EE; --bg-elevated: #E8E7E3; --ink: #1C1B19; --ink-muted: #63625E;
+  --rule: rgba(28,27,25,.08); --rule-strong: rgba(28,27,25,.18);
+  --layer-1: #C4C2BC; --layer-2: #A8A6A0; --layer-3: #57554F; --layer-4: #1C1B19;
+  --sans: "Geist", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141413; --bg-raised: #1E1D1B; --bg-elevated: #292826; --ink: #F2F1EE; --ink-muted: #A3A19B;
+    --rule: rgba(242,241,238,.08); --rule-strong: rgba(242,241,238,.20);
+    --layer-1: #4A4945; --layer-2: #6B6A66; --layer-3: #B5B3AD; --layer-4: #F2F1EE; }
+}
+@media print {
+  :root { --bg: #FAFAF8; --bg-raised: #F2F1EE; --bg-elevated: #E8E7E3; --ink: #1C1B19; --ink-muted: #63625E;
+    --rule: rgba(28,27,25,.08); --rule-strong: rgba(28,27,25,.18);
+    --layer-1: #C4C2BC; --layer-2: #A8A6A0; --layer-3: #57554F; --layer-4: #1C1B19; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.65 var(--sans); }
+main { max-width: 760px; margin: 0 auto; padding: 40px 16px 72px; }
+.label, .meta, footer { font-weight: 500; font-size: 15px; color: var(--ink-muted); }
+.meta { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--rule-strong); }
+h1 { margin: 40px 0 0; font-weight: 500; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; }
+.promise { margin: 16px 0 0; color: var(--ink-muted); font-size: 19px; }
+h2 { margin: 8px 0 16px; font-weight: 500; font-size: 24px; line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; }
+section { margin-top: 72px; }
+p, ul, ol { margin: 0 0 16px; }
+code, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+p code, li code { font-size: .9em; }
+a { color: var(--ink); text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+figure { margin: 24px 0; }
+figure svg { display: block; width: 100%; height: auto; color: var(--ink); }
+figcaption { margin-top: 8px; font-size: 15px; color: var(--ink-muted); }
+.map { margin-top: 40px; padding: 24px; border: 1px solid var(--rule-strong); border-radius: 14px; }
+.key { margin-top: 72px; padding: 24px; background: var(--bg-raised); border-radius: 14px; }
+.key p { margin: 8px 0 0; font-size: 19px; }
+.dot { display: inline-flex; align-items: center; gap: 8px; }
+.dot::before { content: ""; width: 10px; height: 10px; border-radius: 999px; background: var(--ink); }
+.inv { background: var(--ink); color: var(--bg); }
+.code { margin: 24px 0; border-radius: 8px; background: var(--bg-raised); overflow-x: auto; }
+.code .tab { padding: 8px 16px; border-bottom: 1px solid var(--rule); font-family: var(--mono); }
+.code pre { margin: 0; padding: 16px; font: 400 14px/1.6 var(--mono); }
+table { width: 100%; border-collapse: collapse; border: 1px solid var(--rule-strong); }
+th, td { padding: 12px 16px; text-align: left; vertical-align: top; border-top: 1px solid var(--rule-strong); }
+th { font-weight: 500; width: 32%; }
+td .avoid { display: block; margin-top: 4px; color: var(--ink-muted); font-size: 15px; }
+details { margin-top: 16px; border: 1px solid var(--rule-strong); }
+summary { cursor: pointer; padding: 16px; font-weight: 500; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; display: inline-block; width: 24px; font-family: var(--mono); color: var(--ink-muted); }
+details[open] summary::before { content: "−"; }
+details > div { padding: 0 16px 16px 40px; color: var(--ink-muted); }
+#fontes li { margin-bottom: 12px; }
+#fontes .note { display: block; font-size: 15px; color: var(--ink-muted); }
+footer { display: flex; justify-content: space-between; align-items: center; margin-top: 120px; padding-top: 16px; border-top: 1px solid var(--rule); }
+footer svg { display: block; width: 32px; height: 32px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="meta"><span>▸ Tema ou série</span><span>▸ AAAA-MM-DD</span></div>
+  <h1>▸ Conceito</h1>
+  <p class="promise">▸ Uma frase: o que você vai conseguir fazer ao final.</p>
+</header>
+
+<figure class="map">
+  <svg viewBox="0 0 720 200" role="img" aria-labelledby="map-t">
+    <title id="map-t">▸ Mapa: onde o conceito vive</title>
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <rect x="30" y="60" width="160" height="80" rx="14" fill="var(--bg-raised)"/>
+    <rect x="280" y="60" width="160" height="80" rx="14" fill="var(--ink)"/>
+    <rect x="530" y="60" width="160" height="80" rx="14" fill="var(--bg-raised)"/>
+    <g font-family="Geist Mono, ui-monospace, monospace" font-size="11" fill="var(--ink-muted)">
+      <text x="44" y="80">01</text><text x="294" y="80" fill="var(--bg)">02</text><text x="544" y="80">03</text>
+    </g>
+    <g font-family="Geist, system-ui, sans-serif" font-size="16" font-weight="500" text-anchor="middle" fill="currentColor">
+      <text x="110" y="112">▸ Origem</text><text x="360" y="112" fill="var(--bg)">▸ Conceito</text><text x="610" y="112">▸ Destino</text>
+    </g>
+    <line x1="190" y1="100" x2="276" y2="100" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="440" y1="100" x2="526" y2="100" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/>
+  </svg>
+</figure>
+
+<section class="rung" id="cenario">
+  <div class="label">01 · Cenário</div>
+  <h2>▸ Um caso real e simples</h2>
+  <p>▸ A ideia central em uma ou duas frases. Depois, o detalhe.</p>
+</section>
+
+<section class="rung" id="quebra">
+  <div class="label">02 · O que quebra</div>
+  <h2>▸ O que dá errado, no exemplo</h2>
+  <p>▸ Nomes, valores e o que acontece em cada passo.</p>
+</section>
+
+<section class="rung" id="porque">
+  <div class="label">03 · Por quê</div>
+  <h2>▸ A causa</h2>
+  <p>▸ Por que o passo quebra.</p>
+</section>
+
+<section class="rung" id="nome">
+  <div class="label">04 · O nome</div>
+  <h2>▸ O nome técnico</h2>
+  <p>▸ Só agora, o termo, com a definição em palavras simples.</p>
+</section>
+
+<section class="rung" id="correcao">
+  <div class="label">05 · A correção</div>
+  <h2>▸ Como se resolve</h2>
+  <p>▸ Cada correção e a parte do problema que ela remove.</p>
+</section>
+
+<div class="key">
+  <div class="label">Ideia central</div>
+  <p>▸ A ideia em uma ou duas frases.</p>
+</div>
+
+<section id="termos">
+  <div class="label">Termos</div>
+  <h2>Termos da aula</h2>
+  <table>
+    <tr><th>▸ Termo</th><td>▸ O que ele É, em uma linha.<span class="avoid">Evite: ▸ sinônimo fraco</span></td></tr>
+  </table>
+</section>
+
+<section id="perguntas">
+  <div class="label">Confira</div>
+  <h2>Aplique em um caso novo</h2>
+  <details><summary>▸ Pergunta 1</summary><div><p>▸ Resposta e o motivo.</p></div></details>
+  <details><summary>▸ Pergunta 2</summary><div><p>▸ Resposta e o motivo.</p></div></details>
+  <details><summary>▸ Pergunta 3</summary><div><p>▸ Resposta e o motivo.</p></div></details>
+</section>
+
+<section id="fontes">
+  <div class="label">Fontes</div>
+  <h2>Fontes primárias</h2>
+  <ol>
+    <li><a href="https://example.org/">▸ Título da fonte</a> <span class="dot label">Próximo passo</span><span class="note">▸ O que esta fonte sustenta na aula.</span></li>
+  </ol>
+</section>
+
+<footer><svg viewBox="0 0 100 100" role="img" aria-label="Marca"><rect x="7" y="7" width="40" height="18" rx="7" fill="var(--layer-1)"/><rect x="7" y="30" width="62" height="18" rx="7" fill="var(--layer-2)"/><rect x="7" y="53" width="78" height="18" rx="7" fill="var(--layer-3)"/><rect x="7" y="76" width="86" height="18" rx="7" fill="var(--layer-4)"/></svg><span>aula · ▸ AAAA-MM-DD</span></footer>
+</main>
+<script>
+window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+</script>
+</body>
+</html>

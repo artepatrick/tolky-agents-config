@@ -1,0 +1,15 @@
+{
+  "name": "tolky-agents-config",
+  "owner": {
+    "name": "Tolky dev team"
+  },
+  "description": "Claude Code skills and agents of the Tolky dev team, for work in Orca.",
+  "plugins": [
+    {
+      "name": "tolky-dev",
+      "source": "./plugins/tolky-dev",
+      "description": "Orchestration in Orca, PR approval message, end-to-end tests, design and lesson skills, plus the implementador, mecanico and revisor agents.",
+      "category": "development"
+    }
+  ]
+}
