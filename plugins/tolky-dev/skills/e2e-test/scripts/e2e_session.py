@@ -316,7 +316,7 @@ def read_secret_file(path, what):
     try:
         with open(path, encoding="utf-8-sig") as fh:
             value = fh.read().rstrip("\r\n")
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise LoginError("cannot read the %s file (%s)" % (what, exc.__class__.__name__))
     if not value:
         raise LoginError("the %s file is empty" % what)

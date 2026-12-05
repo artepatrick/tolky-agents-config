@@ -238,11 +238,13 @@ Each role has a model and an effort. Pass both every time you start an agent: an
      ```powershell
      New-Item -ItemType Directory -Force "$env:USERPROFILE\.secrets" | Out-Null
      $s = Read-Host -AsSecureString "Secret"
-     [Net.NetworkCredential]::new('', $s).Password | Set-Content -NoNewline -Path "$env:USERPROFILE\.secrets\<name>"
+     [IO.File]::WriteAllText("$env:USERPROFILE\.secrets\<name>", [Net.NetworkCredential]::new('', $s).Password)
      ```
 
+     `WriteAllText` writes UTF-8 with no BOM and no final newline, in Windows PowerShell 5.1 and in PowerShell 7. `Set-Content` on 5.1 uses another encoding, and a password with an accent then breaks.
+
   2. An environment variable that the user sets in their own terminal, for that terminal only, before the user starts `claude` in it. Claude Code then inherits the variable. In PowerShell: `$env:MY_TOKEN = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString "Token")).Password`.
-- Read the file inside the command that needs the secret: `TOKEN="$(cat ~/.secrets/<name>)" <cli>` in Bash, or `$env:TOKEN = Get-Content -Raw "$env:USERPROFILE\.secrets\<name>"; <cli>` in PowerShell.
+- Read the file inside the command that needs the secret: `TOKEN="$(cat ~/.secrets/<name>)" <cli>` in Bash, or `$env:TOKEN = [IO.File]::ReadAllText("$env:USERPROFILE\.secrets\<name>"); <cli>` in PowerShell.
 - Never print the value (`echo`, `cat` or `Get-Content` alone, `set -x`, `env`, `Get-ChildItem env:`) and never write it to a file in a repository.
 - Remove any secret file that you asked for, when the task no longer needs it, before you report the task as done.
 

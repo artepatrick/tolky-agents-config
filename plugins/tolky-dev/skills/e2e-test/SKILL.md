@@ -81,7 +81,7 @@ With neither browser (no Orca and no Chrome DevTools MCP), use the API-only form
 
 ## 3. Login without exposing secrets
 
-1. Ask the user to write the password to a file in the session scratchpad, outside the chat (the "Secrets" rule of the global rules). Give the exact command, with the real path, for the user to run in a terminal of their own. PowerShell: `$p = Read-Host -AsSecureString; [Net.NetworkCredential]::new('', $p).Password | Set-Content -NoNewline -Path '<scratchpad>\password'`. Bash: `( umask 077 && read -rs P && printf '%s' "$P" > "<scratchpad>/password" )`. Pass only that path to the scripts (`--password-file`).
+1. Ask the user to write the password to a file in the session scratchpad, outside the chat (the "Secrets" rule of the global rules). Give the exact command, with the real path, for the user to run in a terminal of their own. PowerShell: `$p = Read-Host -AsSecureString; [IO.File]::WriteAllText('<scratchpad>\password', [Net.NetworkCredential]::new('', $p).Password)`. Bash: `( umask 077 && read -rs P && printf '%s' "$P" > "<scratchpad>/password" )`. Pass only that path to the scripts (`--password-file`).
    - Ask only once when the user says that all test accounts share one password.
    - For an API key or a token, ask for a file in the form `Name: value` and pass it with `--header-file`.
 2. If an account has no password or has a pending required action (verify email, update password), **ask** the user before you set a password. Set it only on accounts that this session created. Check each account's identity first.
