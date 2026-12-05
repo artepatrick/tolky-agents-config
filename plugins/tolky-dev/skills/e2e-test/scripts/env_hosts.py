@@ -86,7 +86,7 @@ def main(paths):
     for path in paths:
         print("== %s" % path)
         try:
-            with open(path, encoding="utf-8", errors="replace") as fh:
+            with open(path, encoding="utf-8-sig", errors="replace") as fh:
                 lines = fh.read().splitlines()
         except OSError as exc:
             print("  cannot read (%s)" % exc.__class__.__name__)

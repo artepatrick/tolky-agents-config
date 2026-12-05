@@ -711,16 +711,15 @@ def clean_db_text(text):
 
 
 def split_command(command):
-    """Splits a command line. POSIX rules drop the backslashes of a Windows path, so Windows
-    keeps them and only removes the quotes around a token."""
+    """Splits a command line. POSIX rules drop the backslashes of a Windows path, so on Windows
+    a backslash stays literal; quotes still group words, also in the middle of a token."""
     if os.name != "nt":
         return shlex.split(command)
-    parts = []
-    for token in shlex.split(command, posix=False):
-        if len(token) > 1 and token[0] == token[-1] and token[0] in "\"'":
-            token = token[1:-1]
-        parts.append(token)
-    return parts
+    lexer = shlex.shlex(command, posix=True)
+    lexer.whitespace_split = True
+    lexer.escape = ""
+    lexer.commenters = ""
+    return list(lexer)
 
 
 def db_attempt(args, sql, step):
@@ -728,7 +727,7 @@ def db_attempt(args, sql, step):
     try:
         proc = subprocess.run(
             split_command(args.db_command), input=sql + "\n", capture_output=True, text=True,
-            timeout=args.db_timeout,
+            encoding="utf-8", errors="replace", timeout=args.db_timeout,
         )
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         return False, "DB  not run", ["db command failed: %s" % exc.__class__.__name__]
