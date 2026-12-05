@@ -1,0 +1,10 @@
+{
+  "name": "tolky-dev",
+  "description": "Orchestration in Orca, PR approval message, end-to-end tests, design and lesson skills, plus the implementador, mecanico and revisor agents of the Tolky dev team.",
+  "author": {
+    "name": "Tolky dev team"
+  },
+  "homepage": "https://github.com/athos-tolky/tolky-agents-config",
+  "repository": "https://github.com/athos-tolky/tolky-agents-config",
+  "keywords": ["orca", "orchestration", "code-review", "e2e", "design"]
+}
