@@ -16,7 +16,7 @@ Two forms of the test:
 | UI + API | The change has screens | The browser of the host (table below), plus HTTP requests |
 | API only | The change has no frontend, or only the backend changed | `scripts/e2e_session.py run` with a plan of HTTP requests, async waits and read-only database checks |
 
-Scripts (standard library Python, tested in `tests/e2e_test_skill_test.py`):
+Scripts (standard library Python):
 
 - `scripts/env_hosts.py` lists the external systems in env files, without values.
 - `scripts/e2e_session.py` logs in, then hands the session to the browser (`serve`) or runs a plan (`run`). A plan step is an HTTP request, a wait for an async effect (`until` + `poll`), or a read-only SQL check (`db`). The details are in `references/session-script.md`.
@@ -57,7 +57,7 @@ With neither browser (no Orca and no Chrome DevTools MCP), use the API-only form
 3. Write the test matrix: profile × screen, route or endpoint × expected result. The expected result is one of: shown, hidden, allowed, denied.
 4. Find how each application runs locally: the start scripts, how the env files load, the ports, and the proxies.
 5. Before you rely on an override, check which value wins: the inline env var or the env file. Use one harmless key (for example a port) and a small test.
-6. List the ports in use. Inside Orca, run `orca ports --all --json`. In any other host, run `lsof -nP -iTCP -sTCP:LISTEN`. Choose free ports for everything that you start.
+6. List the ports in use. Inside Orca, run `orca ports --all --json`. Outside Orca, run `lsof -nP -iTCP -sTCP:LISTEN` on macOS or Linux, or `netstat -ano` on Windows. Choose free ports for everything that you start.
 7. List the external systems: `python <skill-dir>/scripts/env_hosts.py <env files>`. The script prints hosts and flags, never secret values. Do not `cat` an env file.
 8. Classify each system as local, sandbox, or shared/production. The `[local]`/`[remote]` hint of the script is only a hint. A remote host is shared until the user says that it is a sandbox.
 9. Plan the data: test against a copy of the data, not the user's working database. A copy in Docker gets the owner labels of the global rules ("Temporary resources").

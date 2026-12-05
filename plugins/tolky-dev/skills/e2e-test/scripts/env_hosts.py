@@ -86,7 +86,7 @@ def main(paths):
     for path in paths:
         print("== %s" % path)
         try:
-            with open(path, encoding="utf-8", errors="replace") as fh:
+            with open(path, encoding="utf-8-sig", errors="replace") as fh:
                 lines = fh.read().splitlines()
         except OSError as exc:
             print("  cannot read (%s)" % exc.__class__.__name__)
@@ -115,4 +115,8 @@ def main(paths):
 
 
 if __name__ == "__main__":
+    # A Windows console or pipe can use a code page (cp1252) that cannot print every character.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main(sys.argv[1:]))

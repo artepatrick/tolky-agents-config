@@ -26,6 +26,7 @@ import argparse
 import http.cookiejar
 import http.server
 import json
+import os
 import re
 import secrets
 import shlex
@@ -597,7 +598,8 @@ def substitute(value, variables):
 
 def load_plan(path):
     steps = []
-    with open(path, encoding="utf-8") as fh:
+    # utf-8-sig drops the BOM that Windows PowerShell 5.1 writes.
+    with open(path, encoding="utf-8-sig") as fh:
         for number, line in enumerate(fh, 1):
             line = line.strip()
             if not line or line.startswith("#"):
@@ -708,12 +710,24 @@ def clean_db_text(text):
     return text.strip()[:300]
 
 
+def split_command(command):
+    """Splits a command line. POSIX rules drop the backslashes of a Windows path, so on Windows
+    a backslash stays literal; quotes still group words, also in the middle of a token."""
+    if os.name != "nt":
+        return shlex.split(command)
+    lexer = shlex.shlex(command, posix=True)
+    lexer.whitespace_split = True
+    lexer.escape = ""
+    lexer.commenters = ""
+    return list(lexer)
+
+
 def db_attempt(args, sql, step):
     """Runs the query once. Returns (ok, detail line, failure lines)."""
     try:
         proc = subprocess.run(
-            shlex.split(args.db_command), input=sql + "\n", capture_output=True, text=True,
-            timeout=args.db_timeout,
+            split_command(args.db_command), input=sql + "\n", capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=args.db_timeout,
         )
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         return False, "DB  not run", ["db command failed: %s" % exc.__class__.__name__]
@@ -888,4 +902,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # A Windows console or pipe can use a code page (cp1252) that cannot print every character.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())

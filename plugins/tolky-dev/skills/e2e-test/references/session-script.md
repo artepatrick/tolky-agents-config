@@ -239,4 +239,4 @@ Promise.all([
 
 - It does not run JavaScript. An IdP page that JavaScript builds, MFA and a captcha need the manual login fallback.
 - It reads only HTML forms. A login that posts JSON from a SPA uses `--token-login` on the same endpoint.
-- The test (`tests/e2e_test_skill_test.py`) proves the `Set-Cookie` headers, not that a real browser stores them. If the application is still logged out after `DELIVERED`, check the cookie names in the `LOGIN OK` line and use the manual login.
+- The script checks the `Set-Cookie` headers, not that a real browser stores them. If the application is still logged out after `DELIVERED`, check the cookie names in the `LOGIN OK` line and use the manual login.
