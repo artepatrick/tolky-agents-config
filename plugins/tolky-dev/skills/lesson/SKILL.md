@@ -45,7 +45,7 @@ When the user says "para o time", "apresentar", or names a meeting, use `time`.
 2. **Research:** read the material of the user and 1 to 3 primary sources (official docs, the spec, the paper, the post of the author). Note each source with its URL and the claims it supports.
 3. **Example:** choose one concrete example with real names and values, and run the whole lesson on it.
 4. **Write:** create `<YYYY-MM>-<slug>/lesson.html` from [template.html](template.html), with the structure of the section "Lesson structure" and the look of [STYLE.md](STYLE.md). Expect one file of about 15 to 40 KB.
-5. **Check:** run `python -B scripts/check_lesson.py <folder>/lesson.html`. Expect `ok` and exit 0; on a failure, fix each listed item and run the check again.
+5. **Check:** run `python -B scripts/check_lesson.py "<folder>/lesson.html"`. Expect `ok` and exit 0; on a failure, fix each listed item and run the check again.
 6. **Open:** run `python -m webbrowser -t "file:///<absolute folder>/lesson.html"`. Expect the browser to show the page. It works on Windows, macOS and Linux.
 7. **Reply:** in pt-BR, give the path, the concept in one sentence, and the next source to read.
 
