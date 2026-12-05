@@ -90,7 +90,7 @@ class Lesson(HTMLParser):
 
 def check(path):
     p = Lesson()
-    p.feed(Path(path).read_text(encoding="utf-8"))
+    p.feed(Path(path).read_text(encoding="utf-8-sig"))
     problems = []
     if not p.lang:
         problems.append('<html> has no lang attribute (use lang="pt-BR")')
@@ -138,4 +138,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    # A Windows console or pipe can use a code page (cp1252) that cannot print every character.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main(sys.argv))
