@@ -15,7 +15,8 @@ As regras e as skills estão em inglês, porque o agente lê. As respostas do ag
 ## Requisitos
 
 - **Orca** (obrigatório). As regras de orquestração usam os workers do Orca.
-- **Claude Code** recente, logado numa conta com modelos Anthropic. O time usa só modelos Anthropic (Opus 5.5 e Sonnet 5.5).
+- **Claude Code** recente, logado numa conta com modelos Anthropic. O time usa Opus 5.5 e Sonnet 5.5.
+- **Codex** no Orca, para o segundo revisor de PR. Sem ele, ou com o Codex no limite de uso, o segundo revisor é o `tolky-dev:revisor` no Sonnet 5.5 (skill `orchestrator`).
 - **Git for Windows**. A instalação abaixo só usa PowerShell. O agente roda os comandos das skills no Git Bash, que vem com o Git for Windows.
 - **Python 3**, só para as skills `e2e-test` e `lesson`, que rodam scripts. No Windows: `winget install Python.Python.3.12`.
 - **Windows nativo** é suportado, sem WSL. A instalação não precisa de Bash, Perl, jq nem links simbólicos.
