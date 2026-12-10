@@ -43,7 +43,7 @@ Each PR gets two reviewers. Each one is a new Orca worker in a new session.
 - **Reviewer 1:** the `tolky-dev:revisor` agent, Opus 5.5 at `high`.
 - **Reviewer 2:** Codex (`--agent codex`). A Codex worker does not load the `tolky-dev:revisor` agent: put its review and report rules in the spec, with the limits of a reviewer (read only, no write on the PR).
 - **Codex at its usage limit:** do not wait for the reset.
-  1. Confirm the limit. The screen of the worker (`orca orchestration worker-read`) must show a usage-limit message of Codex. A worker that stopped with no output and no limit message has another failure: follow the "Errors" table, not this list.
+  1. Confirm the limit. The screen of the worker (`orca orchestration worker-read`) must show a usage-limit message of Codex. A worker that stopped with no output and no limit message has another failure: follow the row "A reviewer cannot start" of the "Errors" table (the PR stays a draft and the user decides), not this list.
   2. Stop the worker: `orca orchestration worker-stop --dispatch <id>`.
   3. Start reviewer 2 again as a new worker: the `tolky-dev:revisor` agent on Sonnet 5.5 at `high`, in a new terminal, with the same spec. Use the plugin-agent recipe of [references/orca-commands.md](references/orca-commands.md), with the command `claude --agent tolky-dev:revisor --model claude-sonnet-5-5 --effort high --disallowedTools Edit Write NotebookEdit`. Do not start it with `--agent claude` alone: that opens Claude with no reviewer role and no write lock.
   4. This review counts as reviewer 2.

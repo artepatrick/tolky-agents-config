@@ -202,7 +202,7 @@ Each role has a model and an effort. Pass both every time you start an agent: an
 | Role | Model | Effort |
 |---|---|---|
 | Orchestrator (the coordinator session) | Opus 5.5 (`claude-opus-5-5`) | `medium`. The user raises it to `high` for complex planning: several repos, an architecture change, or an unclear scope |
-| Implementation worker (`tolky-dev:implementador`) | Opus 5.5 | `medium`, the default. `high` for security-sensitive work (auth, permissions, secrets, production data or infra), a change across several repos, an architecture change, or an unclear or exploratory scope |
+| Implementation worker (`tolky-dev:implementador`) | Opus 5.5 | `medium`, the default. `high` for security-sensitive work (auth, permissions, secrets, production data or infra), a change across several repos, an architecture change, or an unclear or exploratory scope; the fix of review findings: `high` |
 | Mechanical worker (`tolky-dev:mecanico`: rename, move, boilerplate) | Sonnet 5.5 (`claude-sonnet-5-5`) | `medium` |
 | Read-only search or explore subagent (`Agent` tool) | Sonnet 5.5, `model: "sonnet"` | `effort: "low"` |
 | Read-only review subagent (`Agent` tool, a `*-reviewer` or `code-reviewer` type) | Sonnet 5.5, `model: "sonnet"` | `effort: "high"` |
