@@ -197,7 +197,7 @@ The CI of the PR is the source of truth for the full test suite. A local run che
 
 ## Model by role
 
-Each role has a model and an effort. Pass both every time you start an agent: an agent on another model does not take the effort of this session. The team uses Anthropic models, plus Codex as PR reviewer 2.
+Each role has a model and an effort. Pass both every time you start an agent: an agent on another model does not take the effort of this session. The one exception is a Codex worker (`--agent codex`, PR reviewer 2): it takes no model and no effort. The team uses Anthropic models, plus Codex as PR reviewer 2.
 
 | Role | Model | Effort |
 |---|---|---|

@@ -26,7 +26,7 @@ The "Orchestration in Orca" rule of the global rules (`~/.claude/CLAUDE.md`) dec
 ## 2. Start a worker
 
 1. Give the title `<task key> <repo>: <what it does>`, or `<repo>: <what it does>` without a task. Example: `DEV-4001 backend: remover campo`. Write it in Portuguese, because the user reads it. A review title has one of three exact forms: `<task key> <repo>: revisão PR #<n>` for reviewer 1, `<task key> <repo>: segunda revisão PR #<n>` for reviewer 2, and `<task key> <repo>: revisão da correção PR #<n>` for the review of a fix.
-2. Choose the model and the effort by role (the "Model by role" rule). Always pass both. Do not inherit the model or the effort of this session. Never use Haiku.
+2. Choose the model and the effort by role (the "Model by role" rule). Always pass both. Do not inherit the model or the effort of this session. Never use Haiku. The one exception is a Codex worker (`--agent codex`, reviewer 2): it takes no `--model` and no `--effort`, and runs on the default model of Codex.
 3. Write the task spec with the five parts of the template (below), in a scratchpad file. The worker starts with only that text, without the history of this session.
 4. When the worker edits files or opens a PR, give it its own workspace. Write the branch base, the PR target and the draft target in the spec (step 2 of "Checks and draft PR before the review"). For a worker that fixes an open PR, write the number of that PR instead of the draft target. Give the branch the name that the global rules ask for, with `--branch`.
 5. To continue a branch that is already in another folder, the worker works in that folder. Git does not allow the same branch in two worktrees. Write the absolute path of the folder in the spec.
@@ -42,12 +42,13 @@ Each PR gets two reviewers. Each one is a new Orca worker in a new session.
 
 - **Reviewer 1:** the `tolky-dev:revisor` agent, Opus 5.5 at `high`.
 - **Reviewer 2:** Codex (`--agent codex`). A Codex worker does not load the `tolky-dev:revisor` agent: put its review and report rules in the spec, with the limits of a reviewer (read only, no write on the PR).
-- **Codex at its usage limit** (a limit warning, or a worker that stopped with no output): do not wait for the reset.
-  1. Stop the worker: `orca orchestration worker-stop --dispatch <id>`.
-  2. Redo reviewer 2 with the `tolky-dev:revisor` agent on Sonnet 5.5 at `high`, in a new session, with the same spec: `orca orchestration worker-start --task <task> --retry-of <id> --agent claude --model claude-sonnet-5-5 --effort high`.
-  3. This review counts as reviewer 2.
-  4. Before you start a new Codex, check whether another Codex of this session already hit the limit. If it did, go straight to Sonnet.
-  5. Say in the item and in the final report that reviewer 2 was Sonnet, in place of Codex.
+- **Codex at its usage limit:** do not wait for the reset.
+  1. Confirm the limit. The screen of the worker (`orca orchestration worker-read`) must show a usage-limit message of Codex. A worker that stopped with no output and no limit message has another failure: follow the "Errors" table, not this list.
+  2. Stop the worker: `orca orchestration worker-stop --dispatch <id>`.
+  3. Start reviewer 2 again as a new worker: the `tolky-dev:revisor` agent on Sonnet 5.5 at `high`, in a new terminal, with the same spec. Use the plugin-agent recipe of [references/orca-commands.md](references/orca-commands.md), with the command `claude --agent tolky-dev:revisor --model claude-sonnet-5-5 --effort high --disallowedTools Edit Write NotebookEdit`. Do not start it with `--agent claude` alone: that opens Claude with no reviewer role and no write lock.
+  4. This review counts as reviewer 2.
+  5. When another Codex of this session already hit the limit, or Codex is not installed in Orca, start no Codex: start the Sonnet reviewer of step 3 at once. There is no Codex worker to stop.
+  6. Say in the item and in the final report that reviewer 2 was Sonnet, in place of Codex.
 
 1. Start both reviewers at the same time, on the same diff and the same task. Give each one only the diff and the task, without the history of the author: most of the gain comes from that clean context.
 2. Give each reviewer its focus in the spec. Reviewer 1 looks for bugs. Reviewer 2 checks the diff against the spec: is each requirement implemented, does each edge case have a test. Both report only correctness gaps, not style.
