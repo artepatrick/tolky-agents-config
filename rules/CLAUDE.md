@@ -181,7 +181,7 @@ The team uses Orca. Orca shows each agent that it starts (a worker) to the user,
 - **Also stop and ask** for a new risk, an unclear task, missing access, a conflict that changes what was agreed, or a check that fails or is missing.
 - **Checks before a PR:** before `gh pr create` and before `gh pr ready`, run the checks of the repo on the head commit, with a clean tree and with no question: its lint, its build, and only the tests that the diff affects (the "Tests" rule). Write the commands, the commit and the result in "Como testar" of the PR body. A repo with no lint, test or build: write `Sem checagem automática: <reason>` in "O que esta PR não prova". A release or sync PR runs no local tests: its CI runs them.
 - **Failed check:** make one repair attempt. If the check still fails (a test, lint, the build), stop and report the cause. Open no PR, and keep an open PR as a draft, until the user decides. The rule is the same when the branch base has the same failure.
-- **Draft PR before the review:** run the checks, then `gh pr create --draft --head <task-branch> --base <draft target>`, then the two reviewers (Orca worker titles `<KEY> <repo>: revisão PR #<n>` and `<KEY> <repo>: segunda revisão PR #<n>`). After a fix, one new reviewer reads only the diff of the fix (Orca worker title `<KEY> <repo>: revisão da correção PR #<n>`). The reviews must cover the final code before `gh pr ready`. If a reviewer is blocked or cannot start, the PR stays a draft and the user decides. The `orchestrator` skill has the steps, the draft target and the repair limits.
+- **Draft PR before the review:** run the checks, then `gh pr create --draft --head <task-branch> --base <draft target>`, then the two reviewers (Orca worker titles `<KEY> <repo>: revisão PR #<n>` and `<KEY> <repo>: segunda revisão PR #<n>`). After a fix, new reviewers read the new diff. Both reviews must cover the final code before `gh pr ready`. If a reviewer is blocked or cannot start, the PR stays a draft and the user decides. The `orchestrator` skill has the steps, the draft target and the repair limits.
 
 ## Tests — a local run checks the diff, CI runs the full suite
 
@@ -197,22 +197,21 @@ The CI of the PR is the source of truth for the full test suite. A local run che
 
 ## Model by role
 
-Each role has a model and an effort. Pass both every time you start an agent: an agent on another model does not take the effort of this session. The one exception is a Codex worker (`--agent codex`, PR reviewer 2): it takes no model and no effort. The team uses Anthropic models, plus Codex as PR reviewer 2.
+Each role has a model and an effort. Pass both every time you start an agent: an agent on another model does not take the effort of this session. The team uses only Anthropic models.
 
 | Role | Model | Effort |
 |---|---|---|
 | Orchestrator (the coordinator session) | Opus 5.5 (`claude-opus-5-5`) | `medium`. The user raises it to `high` for complex planning: several repos, an architecture change, or an unclear scope |
-| Implementation worker (`tolky-dev:implementador`) | Opus 5.5 | `medium`, the default. `high` for security-sensitive work (auth, permissions, secrets, production data or infra), a change across several repos, an architecture change, or an unclear or exploratory scope; the fix of review findings: `high` |
+| Implementation worker (`tolky-dev:implementador`) | Opus 5.5 | `medium`, the default. `high` for security-sensitive work (auth, permissions, secrets, production data or infra), a change across several repos, an architecture change, or an unclear or exploratory scope |
 | Mechanical worker (`tolky-dev:mecanico`: rename, move, boilerplate) | Sonnet 5.5 (`claude-sonnet-5-5`) | `medium` |
 | Read-only search or explore subagent (`Agent` tool) | Sonnet 5.5, `model: "sonnet"` | `effort: "low"` |
 | Read-only review subagent (`Agent` tool, a `*-reviewer` or `code-reviewer` type) | Sonnet 5.5, `model: "sonnet"` | `effort: "high"` |
 | PR reviewer 1 (`tolky-dev:revisor`): looks for bugs | Opus 5.5 | `high`, always |
-| PR reviewer 2 (a Codex worker, `--agent codex`, a new session): checks the diff against the spec | Codex. At the Codex usage limit: `tolky-dev:revisor` on Sonnet 5.5 (the `orchestrator` skill) | `high` for Sonnet |
-| Reviewer of a fix (`tolky-dev:revisor`, a new session): reads only the diff of the fix | Opus 5.5 | `high`, always |
+| PR reviewer 2 (`tolky-dev:revisor`, a new session): checks the diff against the spec | Opus 5.5 | `high`, always |
 
 - **NEVER** use Haiku, also not through a plugin agent whose definition says `model: haiku`: pass `model: "sonnet"` in the call. A reviewer of the cheap tier misses defects.
 - **Why `medium` for the implementation worker:** on the third-party VulcanBench (23 coding tasks, Opus 5.5 in Claude Code), `medium` scored 90.9 (23 of 23 passed) and `high` scored 91.1 (22 of 23), with about 13% less cost and time. `low` passed only 17 of 23.
-- **Two reviewers on different models find different defects.** Each reviewer gets only the diff and the task, in a new session with a clean context. Reviewer 1 looks for bugs. Reviewer 2 checks the diff against the spec: each requirement implemented, each edge case tested. Both report only correctness gaps, not style.
+- **Two reviewers on the same model do not do the same review twice.** Each reviewer gets only the diff and the task, in a new session with a clean context. Reviewer 1 looks for bugs. Reviewer 2 checks the diff against the spec: each requirement implemented, each edge case tested. Both report only correctness gaps, not style.
 - **Escalation:** send the fix of the confirmed reviewer findings once to a NEW worker at `high`, with the findings and their evidence in its spec. The effort of a running worker cannot change. After the repair limits of the `orchestrator` skill, record a gap. List each escalation in the final report.
 
 ## Temporary resources — label them and remove them

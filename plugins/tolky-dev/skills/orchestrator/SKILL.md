@@ -25,8 +25,8 @@ The "Orchestration in Orca" rule of the global rules (`~/.claude/CLAUDE.md`) dec
 
 ## 2. Start a worker
 
-1. Give the title `<task key> <repo>: <what it does>`, or `<repo>: <what it does>` without a task. Example: `DEV-4001 backend: remover campo`. Write it in Portuguese, because the user reads it. A review title has one of three exact forms: `<task key> <repo>: revisão PR #<n>` for reviewer 1, `<task key> <repo>: segunda revisão PR #<n>` for reviewer 2, and `<task key> <repo>: revisão da correção PR #<n>` for the review of a fix.
-2. Choose the model and the effort by role (the "Model by role" rule). Always pass both. Do not inherit the model or the effort of this session. Never use Haiku. The one exception is a Codex worker (`--agent codex`, reviewer 2): it takes no `--model` and no `--effort`, and runs on the default model of Codex.
+1. Give the title `<task key> <repo>: <what it does>`, or `<repo>: <what it does>` without a task. Example: `DEV-4001 backend: remover campo`. Write it in Portuguese, because the user reads it. A review title has one of two exact forms: `<task key> <repo>: revisão PR #<n>` for reviewer 1 and `<task key> <repo>: segunda revisão PR #<n>` for reviewer 2.
+2. Choose the model and the effort by role (the "Model by role" rule). Always pass both. Do not inherit the model or the effort of this session. Never use Haiku.
 3. Write the task spec with the five parts of the template (below), in a scratchpad file. The worker starts with only that text, without the history of this session.
 4. When the worker edits files or opens a PR, give it its own workspace. Write the branch base, the PR target and the draft target in the spec (step 2 of "Checks and draft PR before the review"). For a worker that fixes an open PR, write the number of that PR instead of the draft target. Give the branch the name that the global rules ask for, with `--branch`.
 5. To continue a branch that is already in another folder, the worker works in that folder. Git does not allow the same branch in two worktrees. Write the absolute path of the folder in the spec.
@@ -38,17 +38,7 @@ The "Orchestration in Orca" rule of the global rules (`~/.claude/CLAUDE.md`) dec
 
 ### The two reviewers
 
-Each PR gets two reviewers. Each one is a new Orca worker in a new session.
-
-- **Reviewer 1:** the `tolky-dev:revisor` agent, Opus 5.5 at `high`.
-- **Reviewer 2:** Codex (`--agent codex`). A Codex worker does not load the `tolky-dev:revisor` agent: put its review and report rules in the spec, with the limits of a reviewer (read only, no write on the PR).
-- **Codex at its usage limit:** do not wait for the reset.
-  1. Confirm the limit. The screen of the worker (`orca orchestration worker-read`) must show a usage-limit message of Codex. A worker that stopped with no output and no limit message has another failure: follow the row "A reviewer cannot start" of the "Errors" table (the PR stays a draft and the user decides), not this list.
-  2. Stop the worker: `orca orchestration worker-stop --dispatch <id>`.
-  3. Start reviewer 2 again as a new worker: the `tolky-dev:revisor` agent on Sonnet 5.5 at `high`, in a new terminal, with the same spec. Use the plugin-agent recipe of [references/orca-commands.md](references/orca-commands.md), with the command `claude --agent tolky-dev:revisor --model claude-sonnet-5-5 --effort high --disallowedTools Edit Write NotebookEdit`. Do not start it with `--agent claude` alone: that opens Claude with no reviewer role and no write lock.
-  4. This review counts as reviewer 2.
-  5. When another Codex of this session already hit the limit, or Codex is not installed in Orca, start no Codex: start the Sonnet reviewer of step 3 at once. There is no Codex worker to stop.
-  6. Say in the item and in the final report that reviewer 2 was Sonnet, in place of Codex.
+Each PR gets two reviewers. Both are new Orca workers with the `tolky-dev:revisor` agent, Opus 5.5 at `high`, each in a new session.
 
 1. Start both reviewers at the same time, on the same diff and the same task. Give each one only the diff and the task, without the history of the author: most of the gain comes from that clean context.
 2. Give each reviewer its focus in the spec. Reviewer 1 looks for bugs. Reviewer 2 checks the diff against the spec: is each requirement implemented, does each edge case have a test. Both report only correctness gaps, not style.
@@ -64,7 +54,7 @@ Use a judge or a best-of-3 only when the user asks for it. Do not offer them. A 
 The limits belong to the task: a new worker does not reset them. Write in the next spec which repairs the task still has.
 
 1. **Failed check:** one repair, by the agent that ran the check. If the check still fails, stop and report the cause. Open no PR, and keep an open PR as a draft, until the user decides.
-2. **Confirmed findings:** one repair round, by a NEW worker at `high` with each finding and its evidence in its spec (the escalation). Count the rounds: round 1 is the first answer (the draft PR and its two reviews); round 2 is the repair by the new worker and the review of that fix (step 6 of "Checks and draft PR before the review"). After round 2, if a confirmed finding is open, stop: the PR stays a draft, and take the case to the dev (the user) with what is open, as a gap. Never start a round 3.
+2. **Confirmed findings:** one repair round, by a NEW worker at `high` with each finding and its evidence in its spec (the escalation). Count the rounds: round 1 is the first answer (the draft PR and its two reviews); round 2 is the repair by the new worker and the reviews of that fix (step 6 of "Checks and draft PR before the review"). After round 2, if a confirmed finding is open, stop: the PR stays a draft, and take the case to the user with what is open, as a gap. Never start a round 3.
 
 ### Checks and draft PR before the review
 
@@ -77,7 +67,7 @@ Right before each push to the branch of an open PR, each edit of the PR and each
 3. Start the two reviewers on the draft PR, with the titles of section 2, step 1.
 4. Fix the confirmed findings in the one repair round.
 5. After a fix, run the checks on the new head commit, then push it. Run only the tests that failed and the tests of the files that the fix changes.
-6. After a fix, start ONE new reviewer: the `tolky-dev:revisor` agent, Opus 5.5 at `high`, in a new session, with the title of the review of a fix (section 2, step 1). It reads only the diff of the fix: `git diff <last reviewed SHA>..<head SHA>`. Code that did not change is not reviewed again. The reviews must cover the final code before step 8. A commit needs no new review only when it changes text that no agent and no program follows (a typo, a comment, documentation). A rule, a skill, an agent definition or a config is code, and its change is reviewed.
+6. After a fix, start a NEW reviewer 1 and a NEW reviewer 2. They read only the new diff: `git diff <last reviewed SHA>..<head SHA>`. Both reviews must cover the final code before step 8. A commit needs no new review only when it changes text that no agent and no program follows (a typo, a comment, documentation). A rule, a skill, an agent definition or a config is code.
 7. In a repo whose CI does not run its tests on the PR, run the full suite once, on the final head, after the reviews.
 8. Check the head commit on `origin`, the base of the PR, the checks, the reviews and the CI of the PR. If a check fails or is missing, stop and tell the user. Then run `gh pr ready <task-branch>`, and read `isDraft` by the PR number.
 9. Ask for the merge with "Merge request to the user". A PR that is ready is not an OK to merge.
@@ -109,7 +99,7 @@ Commit: <SHA do head>
 Destino: <branch, ou dev e features>
 Efeito: <o que muda para quem usa, e o deploy que o merge dispara>
 Testes: <checks locais e CI, com o resultado de cada um>
-Revisões: <resultado do revisor 1, do revisor 2 (Codex, ou Sonnet no limite do Codex) e da revisão da correção, se houve, e o commit que cada um cobre; num PR de release ou sync, a parte que eles cobriram>
+Revisões: <resultado do revisor 1 e do revisor 2, e o commit que cada um cobre; num PR de release ou sync, a parte que eles cobriram>
 Risco: <o risco concreto>
 Não verificado: <o que os testes, as revisões e os checks não cobrem>
 Como desfazer: <o passo, e o que ele não restaura, por exemplo dados>
