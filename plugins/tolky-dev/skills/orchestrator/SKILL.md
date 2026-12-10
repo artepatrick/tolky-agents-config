@@ -11,6 +11,7 @@ The "Orchestration in Orca" rule of the global rules (`~/.claude/CLAUDE.md`) dec
 
 - **Workspace:** the checkout of a worker (a Git worktree): an Orca workspace with its terminals, chats and browser tabs.
 - **Worker:** an agent that this session starts in Orca for a part of the work. The user sees it, answers its permission prompts and can stop it, and Orca wakes this session with its result. Every agent that changes something is a worker.
+- **Surface:** the form of a worker in Orca, a chat or a terminal. The Chat | CLI setting of the user for new agent tabs selects it. The start receipt of Orca names the surface that it used.
 - **Handoff:** an agent that this session starts and does not supervise. Nothing comes back to this session. The "Orchestration in Orca" rule says when a handoff is allowed.
 - **Read-only subagent:** a short agent that runs inside this session and only reads (explore, plan, review a diff). It cannot change anything.
 - **Orchestrator:** this session. Orca calls it the coordinator. It splits the work, starts the agents, checks each answer and writes the final report.
@@ -32,6 +33,9 @@ The "Orchestration in Orca" rule of the global rules (`~/.claude/CLAUDE.md`) dec
 5. To continue a branch that is already in another folder, the worker works in that folder. Git does not allow the same branch in two worktrees. Write the absolute path of the folder in the spec.
 6. A worker can work in another repository, in an Orca workspace of that repository. If Orca does not know the clone, register it. If this PC has no clone, ask the user where to clone it.
 7. Start a role with its plugin agent: `tolky-dev:implementador`, `tolky-dev:mecanico` or `tolky-dev:revisor`. The rules of the role come from the agent, so the spec holds only the task.
+   - A plugin agent needs a terminal. The `--agent` option of Orca takes only an Orca agent id, such as `claude`. Start the role in a terminal that runs the plugin agent, also when the setting of the user is Chat. The steps and the check of the screen are in [references/orca-commands.md](references/orca-commands.md).
+   - Use a chat worker only when the host cannot open a terminal or the user asks for chat workers. A chat worker does not load the agent. Copy the body of `agents/<role>.md` of the plugin into the Limits of the spec.
+   - A chat reviewer has no block on `Edit`, `Write` and `NotebookEdit`. Only the text of its spec keeps it read-only. Tell the user before you start it.
 8. Each worker has at most 2 rounds: its first answer and one follow-up. An independent review always gets a new worker.
 9. Keep at most 3 workers that run JS test suites at the same time (the "Tests" rule). Start another such worker only when one of them ends.
 10. Start every independent worker of the wave, then end your turn. Orca wakes you with each result.
@@ -158,6 +162,7 @@ A result without evidence proves nothing.
 ## 3. Follow and check
 
 1. A worker that waits for a permission does not move. When a worker sends no message for a long time, read its output and tell the user which prompt waits for an answer.
+   - Read a chat or a terminal worker with `orca orchestration worker-read --dispatch <id>`. The `orca terminal` commands work only for a terminal worker.
 2. When the worker ends, check that the answer has the verdict, the SHA and the evidence.
 3. If a part is missing, read the output of the worker first. If the worker only paused, wait for it. Otherwise send the missing part as a follow-up.
 4. After the second failed round of a worker, or at a repair limit of the task, record a gap and tell the user. A gap never counts as `PASS`.
@@ -179,6 +184,8 @@ Never stop, close or remove the workers or the worktrees of another orchestratio
 |---|---|
 | `worker-start` fails | Follow the Orca recovery reference (`orca skills get orchestration`). Retry only with the OK of the user |
 | The plugin agent is not found | Check that the `tolky-dev` plugin is installed and on (`/plugin`). Use the full name `tolky-dev:<agent>` |
+| The worker opened as a chat, without its plugin agent | The start used `worker-start --agent`, and the setting of the user is Chat. Start a new worker in a terminal with the plugin agent ([references/orca-commands.md](references/orca-commands.md)). Release the chat worker only after it ends or with the OK of the user |
+| `orca terminal read` refuses the handle of a worker | The worker is a chat and has no terminal. Read it with `orca orchestration worker-read --dispatch <id>` |
 | A worker shows a dialog (for example, the folder trust dialog) | Tell the user: only the user answers it |
 | A reviewer cannot start | The PR stays a draft. Tell the user, who decides |
 | A worker is lost after a restart | Find it with the commands of [references/orca-commands.md](references/orca-commands.md). Retry only with the OK of the user |
