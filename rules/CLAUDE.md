@@ -117,9 +117,9 @@ Move only the Linear tasks of the user. For a task of another person, do not wri
 Move each Linear task of the user when its code moves:
 
 - Start of the work: status Doing, label Loc.
-- An open pull request: status Code Review.
+- An open pull request: status Ready.
 - A merge alone moves nothing.
-- A deploy to `dev` or `features` that passed: label Dev in place of Loc. The status stays Code Review.
+- A deploy to `dev` or `features` that passed: label Dev in place of Loc. The status stays Ready.
 - Before the task goes to `stage` or `homolog`, its description must have QA test scenarios.
 - A deploy to `stage` or `homolog` that passed: status QA, label Stg (or Hml for `homolog`).
 - A production deploy that passed: status Done, label Prd. Do not wait for a QA validation. The QA tests only in `stage` and `homolog`, never in production.
