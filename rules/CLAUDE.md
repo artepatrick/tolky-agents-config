@@ -119,10 +119,12 @@ Move each Linear task of the user when its code moves:
 - Start of the work: status Doing, label Loc.
 - An open pull request: status Ready.
 - A merge alone moves nothing.
-- A deploy to `dev` or `features` that passed: label Dev in place of Loc. The status stays Ready.
+- A deploy to `dev` that passed: label Dev in place of Loc. A deploy to `features` that passed: label ftr in place of Loc or Dev. The status stays Ready.
 - Before the task goes to `stage` or `homolog`, its description must have QA test scenarios.
 - A deploy to `stage` or `homolog` that passed: status QA, label Stg (or Hml for `homolog`).
 - A production deploy that passed: status Done, label Prd. Do not wait for a QA validation. The QA tests only in `stage` and `homolog`, never in production.
+
+Do not use the statuses In Progress and Code Review. A task in one of them goes to Ready when it has an open pull request, and to Doing when it has none.
 
 For the Linear writes, use the `orca-linear` skill of Orca, or the Linear plugin (MCP).
 
