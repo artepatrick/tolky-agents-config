@@ -116,7 +116,7 @@ Move only the Linear tasks of the user. For a task of another person, do not wri
 
 Move each Linear task of the user when its code moves:
 
-- Start of the work: status In Progress, label Loc.
+- Start of the work: status Doing, label Loc.
 - An open pull request: status Code Review.
 - A merge alone moves nothing.
 - A deploy to `dev` or `features` that passed: label Dev in place of Loc. The status stays Code Review.
